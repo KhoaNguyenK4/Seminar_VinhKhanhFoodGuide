@@ -11,30 +11,43 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import MapView, { Marker } from 'react-native-maps';
 import { useState, useEffect } from 'react';
+import { Audio } from 'expo-av';
 import Header from '../components/Header';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getLocations } from '../api/location';
 import { getFoods } from '../api/food';
-import { Location } from '../types/Location';
-import { Food } from '../types/Food';
+
+const BASE_URL = 'http://10.0.2.2:8080'; // 🔥 sửa IP thật
 
 export default function HomeScreen() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
-  const [locations, setLocations] = useState<Location[]>([]);
-  const [foods, setFoods] = useState<Food[]>([]);
-  const [selectedFood, setSelectedFood] = useState<Food | null>(null);
+  const [locations, setLocations] = useState<any[]>([]);
+  const [foods, setFoods] = useState<any[]>([]);
+  const [selectedFood, setSelectedFood] = useState<any | null>(null);
+  const [selectedLocation, setSelectedLocation] = useState<any | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchText, setSearchText] = useState('');
+
+  const [sound, setSound] = useState<Audio.Sound | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [audioLoading, setAudioLoading] = useState(false);
 
   useEffect(() => {
     fetchData();
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (sound) {
+        sound.unloadAsync();
+      }
+    };
+  }, [sound]);
+
   const fetchData = async () => {
     try {
       setLoading(true);
-
       const locationData = await getLocations();
       const foodData = await getFoods();
 
@@ -45,13 +58,69 @@ export default function HomeScreen() {
         setSelectedFood(foodData[0]);
       }
     } catch (error) {
-      console.log('Error fetching data:', error);
+      console.log('Fetch error:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  // 🔥 Lọc location theo food được chọn
+  // 🎧 LOAD & PLAY AUDIO
+  const loadAndPlayAudio = async (locationId: number) => {
+    try {
+      setAudioLoading(true);
+
+      if (sound) {
+        await sound.unloadAsync();
+        setSound(null);
+      }
+
+      const response = await fetch(
+        `${BASE_URL}/api/audio-guides/location/${locationId}/language/${lang}`
+      );
+
+      const data = await response.json();
+
+      if (!data.audioUrl) return;
+
+      const { sound: newSound } = await Audio.Sound.createAsync({
+        uri: BASE_URL + data.audioUrl,
+      });
+
+      setSound(newSound);
+      setIsPlaying(true);
+
+      await newSound.playAsync();
+
+      newSound.setOnPlaybackStatusUpdate((status: any) => {
+        if (status.isLoaded && status.didJustFinish) {
+          setIsPlaying(false);
+        }
+      });
+    } catch (error) {
+      console.log('Audio error:', error);
+    } finally {
+      setAudioLoading(false);
+    }
+  };
+
+  // ⏸ PAUSE / RESUME
+  const toggleAudio = async () => {
+    if (!sound) return;
+
+    const status: any = await sound.getStatusAsync();
+
+    if (status.isLoaded) {
+      if (status.isPlaying) {
+        await sound.pauseAsync();
+        setIsPlaying(false);
+      } else {
+        await sound.playAsync();
+        setIsPlaying(true);
+      }
+    }
+  };
+
+  // 🔎 FILTER
   const filteredLocations = locations.filter((location) => {
     const matchFood = selectedFood
       ? location.locationId === selectedFood.locationId
@@ -143,13 +212,67 @@ export default function HomeScreen() {
                   }}
                   title={item.name}
                   description={item.description}
+                  onPress={() => {
+                    setSelectedLocation(item);
+                    loadAndPlayAudio(item.locationId);
+                  }}
                 />
               ))}
             </MapView>
           )}
         </View>
+
+        {/* INFO CARD */}
+{selectedLocation && (
+  <View style={styles.infoCard}>
+
+          {/* IMAGE */}
+          {selectedFood && selectedFood.imageUrl ? (
+            <Image
+              source={{
+                uri: `${BASE_URL.replace(/\/$/, "")}${selectedFood.imageUrl}`
+              }}
+              style={styles.infoImage}
+              resizeMode="cover"
+            />
+          ) : (
+            <Text>Không có ảnh</Text>
+          )}
+
+          <Text style={styles.infoTitle}>
+            {selectedLocation.name}
+          </Text>
+
+          <Text style={styles.infoDesc}>
+            {selectedLocation.description}
+          </Text>
+
+            {/* AUDIO BUTTON */}
+            <Pressable
+              style={styles.audioButton}
+              onPress={
+                isPlaying
+                  ? toggleAudio
+                  : () =>
+                      loadAndPlayAudio(selectedLocation.locationId)
+              }
+              disabled={audioLoading}
+            >
+              {audioLoading ? (
+                <ActivityIndicator color="white" />
+              ) : (
+                <Text style={styles.audioText}>
+                  {isPlaying
+                    ? '⏸ Tạm dừng'
+                    : '🎧 Nghe thuyết minh'}
+                </Text>
+              )}
+            </Pressable>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
+    
   );
 }
 
@@ -204,5 +327,37 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     zIndex: 1,
     elevation: 3,
+  },
+  infoCard: {
+    backgroundColor: 'white',
+    margin: 16,
+    borderRadius: 16,
+    padding: 16,
+    elevation: 4,
+  },
+  infoImage: {
+    width: '100%',
+    height: 150,
+    borderRadius: 12,
+    marginBottom: 8,
+  },
+  infoTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+  },
+  infoDesc: {
+    marginTop: 4,
+    color: '#666',
+  },
+  audioButton: {
+    marginTop: 12,
+    backgroundColor: '#FF3B30',
+    paddingVertical: 10,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  audioText: {
+    color: 'white',
+    fontWeight: 'bold',
   },
 });

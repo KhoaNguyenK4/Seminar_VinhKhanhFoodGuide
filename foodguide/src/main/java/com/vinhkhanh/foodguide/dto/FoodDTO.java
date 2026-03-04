@@ -8,9 +8,14 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class FoodDTO {
+
     private Long foodId;
     private String name;
     private Double price;
     private String description;
+
+    // 🔥 THÊM
+    private String imageUrl;
+
     private Long locationId;
 }
