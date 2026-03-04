@@ -6,39 +6,44 @@
     "sdkVersion": "54.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-      "splash": {
+
+    "splash": {
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+
+    "assetBundlePatterns": ["**/*"],
+
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.vinhkhanh.foodguide"
+      "bundleIdentifier": "com.vinhkhanh.foodguide",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Ứng dụng cần vị trí để hiển thị gian hàng gần bạn trên bản đồ."
+      }
     },
+
     "android": {
+      "package": "com.vinhkhanh.foodguide",
       "adaptiveIcon": {
         "backgroundColor": "#ffffff"
       },
-      "package": "com.vinhkhanh.foodguide",
       "permissions": [
         "CAMERA",
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION"
-      ]
+      ],
+      "config": {
+        "googleMaps": {
+          "apiKey": "YOUR_GOOGLE_MAPS_API_KEY"
+        }
+      }
     },
+
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": [
-      [
-        "expo-barcode-scanner",
-        {
-          "cameraPermission": "Allow $(PRODUCT_NAME) to access camera for QR code scanning."
-        }
-      ]
-    ],
+
+
     "extra": {
       "eas": {
         "projectId": "your-project-id"
