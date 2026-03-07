@@ -6,15 +6,13 @@
     "sdkVersion": "54.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
-    
-
     "splash": {
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
-
-    "assetBundlePatterns": ["**/*"],
-
+    "assetBundlePatterns": [
+      "**/*"
+    ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.vinhkhanh.foodguide",
@@ -22,7 +20,6 @@
         "NSLocationWhenInUseUsageDescription": "Ứng dụng cần vị trí để hiển thị gian hàng gần bạn trên bản đồ."
       }
     },
-
     "android": {
       "package": "com.vinhkhanh.foodguide",
       "adaptiveIcon": {
@@ -39,16 +36,16 @@
         }
       }
     },
-
     "web": {
       "favicon": "./assets/favicon.png"
     },
-
-
     "extra": {
       "eas": {
         "projectId": "your-project-id"
       }
-    }
+    },
+    "plugins": [
+      "expo-audio"
+    ]
   }
 }

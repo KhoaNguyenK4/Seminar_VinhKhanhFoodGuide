@@ -23,45 +23,53 @@ public class FoodService {
     @Autowired
     private LocationRepository locationRepository;
 
-    // ✅ GET ALL
-    public List<FoodDTO> getAllFoods() {
+    // ✅ GET ALL (THEO LANGUAGE)
+    public List<FoodDTO> getAllFoods(String lang) {
         return foodRepository.findAll()
                 .stream()
-                .map(this::convertToDTO)
+                .map(food -> convertToDTO(food, lang))
                 .collect(Collectors.toList());
     }
 
     // ✅ GET BY ID
-    public FoodDTO getFoodById(Long id) {
+    public FoodDTO getFoodById(Long id, String lang) {
+
         Food food = foodRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("Food not found with id: " + id));
-        return convertToDTO(food);
+
+        return convertToDTO(food, lang);
     }
 
     // ✅ GET BY LOCATION
-    public List<FoodDTO> getFoodsByLocation(Long locationId) {
+    public List<FoodDTO> getFoodsByLocation(Long locationId, String lang) {
+
         return foodRepository.findByLocationLocationId(locationId)
                 .stream()
-                .map(this::convertToDTO)
+                .map(food -> convertToDTO(food, lang))
                 .collect(Collectors.toList());
     }
 
     // ✅ CREATE
     public FoodDTO createFood(FoodRequest request) {
+
         Location location = locationRepository.findById(request.getLocationId())
                 .orElseThrow(() ->
                         new RuntimeException("Location not found"));
 
         Food food = new Food();
-        food.setName(request.getName());
+
+        food.setNameVi(request.getNameVi());
+        food.setNameEn(request.getNameEn());
+        food.setDescriptionVi(request.getDescriptionVi());
+        food.setDescriptionEn(request.getDescriptionEn());
         food.setPrice(request.getPrice());
-        food.setDescription(request.getDescription());
-        food.setImageUrl(request.getImageUrl()); // 🔥 THÊM DÒNG NÀY
+        food.setImageUrl(request.getImageUrl());
         food.setLocation(location);
 
         Food saved = foodRepository.save(food);
-        return convertToDTO(saved);
+
+        return convertToDTO(saved, "vi");
     }
 
     // ✅ UPDATE
@@ -75,34 +83,46 @@ public class FoodService {
                 .orElseThrow(() ->
                         new RuntimeException("Location not found"));
 
-        food.setName(request.getName());
+        food.setNameVi(request.getNameVi());
+        food.setNameEn(request.getNameEn());
+        food.setDescriptionVi(request.getDescriptionVi());
+        food.setDescriptionEn(request.getDescriptionEn());
         food.setPrice(request.getPrice());
-        food.setDescription(request.getDescription());
-        food.setImageUrl(request.getImageUrl()); // 🔥 THÊM DÒNG NÀY
+        food.setImageUrl(request.getImageUrl());
         food.setLocation(location);
 
         Food updated = foodRepository.save(food);
-        return convertToDTO(updated);
+
+        return convertToDTO(updated, "vi");
     }
 
     // ✅ DELETE
     public void deleteFood(Long id) {
+
         if (!foodRepository.existsById(id)) {
             throw new RuntimeException("Food not found");
         }
+
         foodRepository.deleteById(id);
     }
 
-    // ✅ CONVERT ENTITY -> DTO
-    private FoodDTO convertToDTO(Food food) {
+    // ✅ CONVERT ENTITY -> DTO (THEO LANGUAGE)
+    private FoodDTO convertToDTO(Food food, String lang) {
 
         FoodDTO dto = new FoodDTO();
+
         dto.setFoodId(food.getFoodId());
-        dto.setName(food.getName());
         dto.setPrice(food.getPrice());
-        dto.setDescription(food.getDescription());
-        dto.setImageUrl(food.getImageUrl()); // 🔥 THÊM DÒNG NÀY
+        dto.setImageUrl(food.getImageUrl());
         dto.setLocationId(food.getLocation().getLocationId());
+
+        if ("en".equals(lang)) {
+            dto.setName(food.getNameEn());
+            dto.setDescription(food.getDescriptionEn());
+        } else {
+            dto.setName(food.getNameVi());
+            dto.setDescription(food.getDescriptionVi());
+        }
 
         return dto;
     }

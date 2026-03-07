@@ -146,9 +146,9 @@ public class LocationService {
     private FoodDTO convertFoodToDTO(Food food) {
         FoodDTO dto = new FoodDTO();
         dto.setFoodId(food.getFoodId());
-        dto.setName(food.getName());
+        dto.setName(food.getNameVi());
         dto.setPrice(food.getPrice());
-        dto.setDescription(food.getDescription());
+        dto.setDescription(food.getDescriptionVi());
         dto.setLocationId(food.getLocation().getLocationId());
         return dto;
     }

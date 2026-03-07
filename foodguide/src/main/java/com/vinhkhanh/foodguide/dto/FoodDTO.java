@@ -13,9 +13,6 @@ public class FoodDTO {
     private String name;
     private Double price;
     private String description;
-
-    // 🔥 THÊM
     private String imageUrl;
-
     private Long locationId;
 }
