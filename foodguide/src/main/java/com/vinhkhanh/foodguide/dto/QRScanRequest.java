@@ -4,6 +4,9 @@ import lombok.Data;
 
 @Data
 public class QRScanRequest {
+
     private String qrValue;
+
     private String deviceInfo;
+
 }

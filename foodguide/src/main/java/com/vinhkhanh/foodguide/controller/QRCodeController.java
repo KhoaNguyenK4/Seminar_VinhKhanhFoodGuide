@@ -4,7 +4,6 @@ import com.vinhkhanh.foodguide.dto.QRCodeDTO;
 import com.vinhkhanh.foodguide.dto.QRCodeRequest;
 import com.vinhkhanh.foodguide.service.QRCodeService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,65 +11,49 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/qr-codes")
-@CrossOrigin(origins = "*")
+@CrossOrigin("*")
 public class QRCodeController {
-    @Autowired
-    private QRCodeService qrCodeService;
+
+    private final QRCodeService qrCodeService;
+
+    public QRCodeController(QRCodeService qrCodeService) {
+        this.qrCodeService = qrCodeService;
+    }
 
     @GetMapping
-    public ResponseEntity<List<QRCodeDTO>> getAllQRCodes() {
+    public ResponseEntity<List<QRCodeDTO>> getAll() {
         return ResponseEntity.ok(qrCodeService.getAllQRCodes());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<QRCodeDTO> getQRCodeById(@PathVariable Long id) {
-        try {
-            QRCodeDTO qrCode = qrCodeService.getQRCodeById(id);
-            return ResponseEntity.ok(qrCode);
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
-    }
-
-    @GetMapping("/value/{qrValue}")
-    public ResponseEntity<QRCodeDTO> getQRCodeByValue(@PathVariable String qrValue) {
-        try {
-            QRCodeDTO qrCode = qrCodeService.getQRCodeByValue(qrValue);
-            return ResponseEntity.ok(qrCode);
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<QRCodeDTO> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(qrCodeService.getQRCodeById(id));
     }
 
     @PostMapping
-    public ResponseEntity<QRCodeDTO> createQRCode(@Valid @RequestBody QRCodeRequest request) {
-        try {
-            QRCodeDTO qrCode = qrCodeService.createQRCode(request);
-            return ResponseEntity.ok(qrCode);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(null);
-        }
+    public ResponseEntity<QRCodeDTO> create(
+            @Valid @RequestBody QRCodeRequest request) {
+
+        return ResponseEntity.ok(
+                qrCodeService.createQRCode(request)
+        );
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<QRCodeDTO> updateQRCode(
+    public ResponseEntity<QRCodeDTO> update(
             @PathVariable Long id,
             @Valid @RequestBody QRCodeRequest request) {
-        try {
-            QRCodeDTO qrCode = qrCodeService.updateQRCode(id, request);
-            return ResponseEntity.ok(qrCode);
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+
+        return ResponseEntity.ok(
+                qrCodeService.updateQRCode(id, request)
+        );
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteQRCode(@PathVariable Long id) {
-        try {
-            qrCodeService.deleteQRCode(id);
-            return ResponseEntity.noContent().build();
-        } catch (RuntimeException e) {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+
+        qrCodeService.deleteQRCode(id);
+
+        return ResponseEntity.noContent().build();
     }
 }

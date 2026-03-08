@@ -6,43 +6,51 @@ import com.vinhkhanh.foodguide.entity.Location;
 import com.vinhkhanh.foodguide.entity.QRCode;
 import com.vinhkhanh.foodguide.repository.LocationRepository;
 import com.vinhkhanh.foodguide.repository.QRCodeRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
-@Transactional
 public class QRCodeService {
-    @Autowired
-    private QRCodeRepository qrCodeRepository;
 
-    @Autowired
-    private LocationRepository locationRepository;
+    private final QRCodeRepository qrCodeRepository;
+    private final LocationRepository locationRepository;
+
+    public QRCodeService(QRCodeRepository qrCodeRepository,
+                         LocationRepository locationRepository) {
+        this.qrCodeRepository = qrCodeRepository;
+        this.locationRepository = locationRepository;
+    }
 
     public List<QRCodeDTO> getAllQRCodes() {
-        return qrCodeRepository.findAll().stream()
+
+        return qrCodeRepository.findAll()
+                .stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
 
     public QRCodeDTO getQRCodeById(Long id) {
+
         QRCode qrCode = qrCodeRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("QR Code not found with id: " + id));
+                .orElseThrow(() -> new RuntimeException("QR Code not found"));
+
         return convertToDTO(qrCode);
     }
 
     public QRCodeDTO getQRCodeByValue(String qrValue) {
+
         QRCode qrCode = qrCodeRepository.findByQrValue(qrValue)
-                .orElseThrow(() -> new RuntimeException("QR Code not found: " + qrValue));
+                .orElseThrow(() -> new RuntimeException("QR Code not found"));
+
         return convertToDTO(qrCode);
     }
 
     public QRCodeDTO createQRCode(QRCodeRequest request) {
+
         if (qrCodeRepository.existsByQrValue(request.getQrValue())) {
-            throw new RuntimeException("QR Code value already exists");
+            throw new RuntimeException("QR Value already exists");
         }
 
         Location location = locationRepository.findById(request.getLocationId())
@@ -52,18 +60,13 @@ public class QRCodeService {
         qrCode.setQrValue(request.getQrValue());
         qrCode.setLocation(location);
 
-        QRCode saved = qrCodeRepository.save(qrCode);
-        return convertToDTO(saved);
+        return convertToDTO(qrCodeRepository.save(qrCode));
     }
 
     public QRCodeDTO updateQRCode(Long id, QRCodeRequest request) {
+
         QRCode qrCode = qrCodeRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("QR Code not found"));
-
-        if (!qrCode.getQrValue().equals(request.getQrValue()) && 
-            qrCodeRepository.existsByQrValue(request.getQrValue())) {
-            throw new RuntimeException("QR Code value already exists");
-        }
 
         Location location = locationRepository.findById(request.getLocationId())
                 .orElseThrow(() -> new RuntimeException("Location not found"));
@@ -71,19 +74,21 @@ public class QRCodeService {
         qrCode.setQrValue(request.getQrValue());
         qrCode.setLocation(location);
 
-        QRCode updated = qrCodeRepository.save(qrCode);
-        return convertToDTO(updated);
+        return convertToDTO(qrCodeRepository.save(qrCode));
     }
 
     public void deleteQRCode(Long id) {
+
         qrCodeRepository.deleteById(id);
+
     }
 
     private QRCodeDTO convertToDTO(QRCode qrCode) {
-        QRCodeDTO dto = new QRCodeDTO();
-        dto.setQrId(qrCode.getQrId());
-        dto.setQrValue(qrCode.getQrValue());
-        dto.setLocationId(qrCode.getLocation().getLocationId());
-        return dto;
+
+        return new QRCodeDTO(
+                qrCode.getQrId(),
+                qrCode.getQrValue(),
+                qrCode.getLocation().getLocationId()
+        );
     }
 }

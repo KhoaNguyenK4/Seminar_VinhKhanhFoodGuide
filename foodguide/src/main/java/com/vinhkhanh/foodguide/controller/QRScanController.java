@@ -3,30 +3,35 @@ package com.vinhkhanh.foodguide.controller;
 import com.vinhkhanh.foodguide.dto.LocationDetailDTO;
 import com.vinhkhanh.foodguide.dto.QRScanRequest;
 import com.vinhkhanh.foodguide.service.QRScanLogService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/qr-scan")
-@CrossOrigin(origins = "*")
+@CrossOrigin("*")
 public class QRScanController {
-    @Autowired
-    private QRScanLogService qrScanLogService;
+
+    private final QRScanLogService qrScanLogService;
+
+    public QRScanController(QRScanLogService qrScanLogService) {
+        this.qrScanLogService = qrScanLogService;
+    }
 
     @PostMapping
-    public ResponseEntity<LocationDetailDTO> scanQRCode(@RequestBody QRScanRequest request) {
-        try {
-            LocationDetailDTO location = qrScanLogService.scanQRCode(request);
-            return ResponseEntity.ok(location);
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().build();
-        }
+    public ResponseEntity<LocationDetailDTO> scanQR(
+            @RequestBody QRScanRequest request) {
+
+        return ResponseEntity.ok(
+                qrScanLogService.scanQRCode(request)
+        );
     }
 
     @GetMapping("/count/{qrId}")
-    public ResponseEntity<Long> getScanCount(@PathVariable Long qrId) {
-        Long count = qrScanLogService.getScanCountByQRCode(qrId);
-        return ResponseEntity.ok(count);
+    public ResponseEntity<Long> getScanCount(
+            @PathVariable Long qrId) {
+
+        return ResponseEntity.ok(
+                qrScanLogService.getScanCount(qrId)
+        );
     }
 }

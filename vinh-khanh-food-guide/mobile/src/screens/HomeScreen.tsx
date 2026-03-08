@@ -20,6 +20,7 @@ import { getFoods } from "../api/food";
 import { Ionicons } from "@expo/vector-icons";
 
 const BASE_URL = "http://10.0.2.2:8080";
+// const BASE_URL = "http://172.20.10.12:8080";
 
 export default function HomeScreen() {
 
@@ -36,10 +37,8 @@ export default function HomeScreen() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioLoading, setAudioLoading] = useState(false);
 
-  // ✅ FIX expo-audio
   const player = useAudioPlayer(null);
 
-  // LOAD DATA
   useEffect(() => {
     fetchData();
   }, [lang]);
@@ -72,68 +71,46 @@ export default function HomeScreen() {
 
   };
 
- // LOAD AUDIO FROM DATABASE
-const loadAndPlayAudio = async (locationId: number) => {
+  const loadAndPlayAudio = async (locationId: number) => {
 
-  try {
+    try {
 
-    setAudioLoading(true);
+      setAudioLoading(true);
 
-    console.log("Request audio:", locationId, lang);
+      const response = await fetch(
+        `${BASE_URL}/api/audio-guides/location/${locationId}?lang=${lang}`
+      );
 
-    const response = await fetch(
-      `${BASE_URL}/api/audio-guides/location/${locationId}?lang=${lang}`
-    );
+      const data = await response.json();
 
-    if (!response.ok) {
-      console.log("Audio API error:", response.status);
-      return;
+      if (!data || data.length === 0) return;
+
+      const audio = data.find((item: any) => item.language === lang);
+
+      if (!audio) return;
+
+      const audioUrl = BASE_URL + audio.audioUrl;
+
+      player.replace({
+        uri: audioUrl,
+      });
+
+      player.play();
+
+      setIsPlaying(true);
+
+    } catch (error) {
+
+      console.log("Audio error:", error);
+
+    } finally {
+
+      setAudioLoading(false);
+
     }
 
-    const data = await response.json();
+  };
 
-    // console.log("Audio API result:", data);
-
-    // ✅ kiểm tra array rỗng
-    if (!data || data.length === 0) {
-      console.log("No audio found");
-      return;
-    }
-
-    // ✅ tìm audio đúng ngôn ngữ
-    const audio = data.find((item: any) => item.language === lang);
-
-    if (!audio) {
-      // console.log("No audio for language:", lang);
-      return;
-    }
-
-    const audioUrl = BASE_URL + audio.audioUrl;
-
-    // console.log("Playing audio:", audioUrl);
-
-    // load audio
-    player.replace({
-      uri: audioUrl,
-    });
-
-    player.play();
-
-    setIsPlaying(true);
-
-  } catch (error) {
-
-    console.log("Audio error:", error);
-
-  } finally {
-
-    setAudioLoading(false);
-
-  }
-
-};
-
-  // PLAY / PAUSE
   const toggleAudio = () => {
 
     if (player.playing) {
@@ -150,7 +127,6 @@ const loadAndPlayAudio = async (locationId: number) => {
 
   };
 
-  // FILTER LOCATION
   const filteredLocations = locations.filter((location) => {
 
     const matchFood = selectedFood
@@ -173,8 +149,6 @@ const loadAndPlayAudio = async (locationId: number) => {
 
         <Header />
 
-        {/* BANNER */}
-
         <Image
           source={{
             uri: "https://images.unsplash.com/photo-1504674900247-0877df9cc836",
@@ -182,17 +156,11 @@ const loadAndPlayAudio = async (locationId: number) => {
           style={styles.banner}
         />
 
-        {/* CATEGORY */}
-
         <Text style={styles.sectionTitle}>
           {t.category}
         </Text>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={{ paddingLeft: 16 }}
-        >
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ paddingLeft: 16 }}>
 
           {foods.map((food) => {
 
@@ -225,8 +193,6 @@ const loadAndPlayAudio = async (locationId: number) => {
           })}
 
         </ScrollView>
-
-        {/* MAP */}
 
         <View style={styles.mapContainer}>
 
@@ -271,7 +237,6 @@ const loadAndPlayAudio = async (locationId: number) => {
 
                     setSelectedLocation(item);
 
-                    // reset audio
                     player.pause();
                     setIsPlaying(false);
 
@@ -286,26 +251,16 @@ const loadAndPlayAudio = async (locationId: number) => {
 
         </View>
 
-        {/* INFO CARD */}
-
         {selectedLocation && selectedFood && (
 
           <View style={styles.infoCard}>
 
-            {selectedFood.imageUrl ? (
-
-              <Image
-                source={{
-                  uri: `${BASE_URL}${selectedFood.imageUrl}`,
-                }}
-                style={styles.infoImage}
-              />
-
-            ) : (
-
-              <Text>No image</Text>
-
-            )}
+            <Image
+              source={{
+                uri: `${BASE_URL}${selectedFood.imageUrl}`,
+              }}
+              style={styles.infoImage}
+            />
 
             <Text style={styles.infoTitle}>
               {selectedFood.name}
@@ -315,29 +270,27 @@ const loadAndPlayAudio = async (locationId: number) => {
               {selectedFood.description}
             </Text>
 
-            {/* AUDIO */}
-
             <Pressable
-            style={styles.audioButton}
-            onPress={
-              isPlaying
-                ? toggleAudio
-                : () => loadAndPlayAudio(selectedLocation.locationId)
-            }
-            disabled={audioLoading}
-          >
+              style={styles.audioButton}
+              onPress={
+                isPlaying
+                  ? toggleAudio
+                  : () => loadAndPlayAudio(selectedLocation.locationId)
+              }
+              disabled={audioLoading}
+            >
 
-            {audioLoading ? (
-              <ActivityIndicator color="white" />
-            ) : (
-              <Ionicons
-                name={isPlaying ? "pause-circle" : "play-circle"}
-                size={32}
-                color="white"
-              />
-            )}
+              {audioLoading ? (
+                <ActivityIndicator color="white" />
+              ) : (
+                <Ionicons
+                  name={isPlaying ? "pause-circle" : "play-circle"}
+                  size={32}
+                  color="white"
+                />
+              )}
 
-          </Pressable>
+            </Pressable>
 
           </View>
 
@@ -353,102 +306,32 @@ const loadAndPlayAudio = async (locationId: number) => {
 
 const styles = StyleSheet.create({
 
-  banner: {
-    width: "100%",
-    height: 200,
-    resizeMode: "cover",
-  },
+  banner:{width:"100%",height:200},
 
-  sectionTitle: {
-    marginLeft: 16,
-    marginTop: 12,
-    fontWeight: "700",
-    fontSize: 16,
-  },
+  sectionTitle:{marginLeft:16,marginTop:12,fontWeight:"700",fontSize:16},
 
-  categoryItem: {
-    marginRight: 12,
-    marginTop: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    backgroundColor: "#EAEAEA",
-    borderRadius: 20,
-  },
+  categoryItem:{marginRight:12,marginTop:12,paddingHorizontal:16,paddingVertical:8,backgroundColor:"#EAEAEA",borderRadius:20},
 
-  activeCategory: {
-    backgroundColor: "#FF3B30",
-  },
+  activeCategory:{backgroundColor:"#FF3B30"},
 
-  categoryText: {
-    fontSize: 14,
-  },
+  categoryText:{fontSize:14},
 
-  activeCategoryText: {
-    color: "white",
-    fontWeight: "700",
-  },
+  activeCategoryText:{color:"white",fontWeight:"700"},
 
-  mapContainer: {
-    height: 350,
-    marginTop: 16,
-    borderRadius: 20,
-    overflow: "hidden",
-    marginHorizontal: 16,
-  },
+  mapContainer:{height:350,marginTop:16,borderRadius:20,overflow:"hidden",marginHorizontal:16},
 
-  map: {
-    flex: 1,
-  },
+  map:{flex:1},
 
-  searchBox: {
-    position: "absolute",
-    top: 10,
-    left: 10,
-    right: 10,
-    backgroundColor: "white",
-    borderRadius: 30,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    zIndex: 1,
-    elevation: 3,
-  },
+  searchBox:{position:"absolute",top:10,left:10,right:10,backgroundColor:"white",borderRadius:30,paddingHorizontal:16,paddingVertical:8,zIndex:1},
 
-  infoCard: {
-    backgroundColor: "white",
-    margin: 16,
-    borderRadius: 16,
-    padding: 16,
-    elevation: 4,
-  },
+  infoCard:{backgroundColor:"white",margin:16,borderRadius:16,padding:16},
 
-  infoImage: {
-    width: "100%",
-    height: 150,
-    borderRadius: 12,
-    marginBottom: 8,
-  },
+  infoImage:{width:"100%",height:150,borderRadius:12,marginBottom:8},
 
-  infoTitle: {
-    fontSize: 16,
-    fontWeight: "bold",
-  },
+  infoTitle:{fontSize:16,fontWeight:"bold"},
 
-  infoDesc: {
-    marginTop: 4,
-    color: "#666",
-  },
+  infoDesc:{marginTop:4,color:"#666"},
 
-  audioButton: {
-    marginTop: 12,
-    backgroundColor: "#FF3B30",
-    paddingVertical: 10,
-    borderRadius: 12,
-    alignItems: "center",
-  },
-
-  audioText: {
-    color: "white",
-    fontWeight: "bold",
-  },
+  audioButton:{marginTop:12,backgroundColor:"#FF3B30",paddingVertical:10,borderRadius:12,alignItems:"center"}
 
 });

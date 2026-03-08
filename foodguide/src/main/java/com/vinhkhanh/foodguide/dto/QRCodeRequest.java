@@ -6,9 +6,11 @@ import lombok.Data;
 
 @Data
 public class QRCodeRequest {
-    @NotBlank(message = "QR Value is required")
+
+    @NotBlank
     private String qrValue;
 
-    @NotNull(message = "Location ID is required")
+    @NotNull
     private Long locationId;
+
 }

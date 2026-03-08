@@ -5,10 +5,12 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@NoArgsConstructor
 @AllArgsConstructor
+@NoArgsConstructor
 public class QRCodeDTO {
+
     private Long qrId;
     private String qrValue;
     private Long locationId;
+
 }

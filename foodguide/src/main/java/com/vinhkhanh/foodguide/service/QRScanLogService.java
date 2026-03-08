@@ -6,38 +6,43 @@ import com.vinhkhanh.foodguide.entity.QRCode;
 import com.vinhkhanh.foodguide.entity.QRScanLog;
 import com.vinhkhanh.foodguide.repository.QRCodeRepository;
 import com.vinhkhanh.foodguide.repository.QRScanLogRepository;
-import com.vinhkhanh.foodguide.service.LocationService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
-@Transactional
 public class QRScanLogService {
-    @Autowired
-    private QRScanLogRepository qrScanLogRepository;
 
-    @Autowired
-    private QRCodeRepository qrCodeRepository;
+    private final QRCodeRepository qrCodeRepository;
+    private final QRScanLogRepository qrScanLogRepository;
+    private final LocationService locationService;
 
-    @Autowired
-    private LocationService locationService;
-
-    public LocationDetailDTO scanQRCode(QRScanRequest request) {
-        QRCode qrCode = qrCodeRepository.findByQrValue(request.getQrValue())
-                .orElseThrow(() -> new RuntimeException("QR Code not found: " + request.getQrValue()));
-
-        // Log the scan
-        QRScanLog scanLog = new QRScanLog();
-        scanLog.setQrCode(qrCode);
-        scanLog.setDeviceInfo(request.getDeviceInfo());
-        qrScanLogRepository.save(scanLog);
-
-        // Return location details
-        return locationService.getLocationById(qrCode.getLocation().getLocationId());
+    public QRScanLogService(QRCodeRepository qrCodeRepository,
+                            QRScanLogRepository qrScanLogRepository,
+                            LocationService locationService) {
+        this.qrCodeRepository = qrCodeRepository;
+        this.qrScanLogRepository = qrScanLogRepository;
+        this.locationService = locationService;
     }
 
-    public Long getScanCountByQRCode(Long qrId) {
-        return qrScanLogRepository.countByQrId(qrId);
+    public LocationDetailDTO scanQRCode(QRScanRequest request) {
+
+        QRCode qrCode = qrCodeRepository
+                .findByQrValue(request.getQrValue())
+                .orElseThrow(() -> new RuntimeException("QR Code not found"));
+
+        QRScanLog log = new QRScanLog();
+        log.setQrCode(qrCode);
+        log.setDeviceInfo(request.getDeviceInfo());
+
+        qrScanLogRepository.save(log);
+
+        return locationService.getLocationById(
+                qrCode.getLocation().getLocationId()
+        );
+    }
+
+    public Long getScanCount(Long qrId) {
+
+        return qrScanLogRepository.countByQrCodeQrId(qrId);
+
     }
 }
