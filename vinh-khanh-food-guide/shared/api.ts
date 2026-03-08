@@ -106,6 +106,27 @@ export const authApi = {
   },
 };
 
+// ==================== Contact API ====================
+
+export const contactApi = {
+  // Gửi form liên hệ lên BE
+  submit: async (data: {
+    fullName: string;
+    email: string;
+    subject?: string;
+    message: string;
+  }) => {
+    return apiRequest<{ success: boolean; message: string; contactId: number }>(
+      '/contact',
+      {
+        method: 'POST',
+        body: JSON.stringify(data),
+      }
+    );
+  },
+};
+
+
 // ==================== Location API ====================
 
 export const locationApi = {

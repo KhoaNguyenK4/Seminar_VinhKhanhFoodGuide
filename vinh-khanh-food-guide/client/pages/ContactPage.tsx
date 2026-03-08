@@ -11,6 +11,7 @@ import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { contactApi } from "@shared/api"; // <-- Import API
 import { 
   MapPin, 
   Phone, 
@@ -31,8 +32,9 @@ export default function ContactPage() {
     phone: "",
     message: "",
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);  // Đang gửi?
-  const [isSubmitted, setIsSubmitted] = useState(false);    // Đã gửi thành công?
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState(""); // Lỗi từ API
 
   // ========== HÀM XỬ LÝ THAY ĐỔI INPUT ==========
   // Khi người dùng nhập vào input, cập nhật state
@@ -48,21 +50,36 @@ export default function ContactPage() {
 
   // ========== HÀM XỬ LÝ SUBMIT FORM ==========
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();  // Ngăn form reload trang
+    e.preventDefault();
     setIsSubmitting(true);
+    setErrorMessage("");
 
-    // Giả lập gửi form (trong thực tế sẽ gọi API)
-    await new Promise((resolve) => setTimeout(resolve, 1500));
+    try {
+      // Gọi API thật thay vì setTimeout giả
+      const result = await contactApi.submit({
+        fullName: formData.name,    // name → fullName
+        email: formData.email,
+        subject: `Liên hệ từ ${formData.name}`, // Tạo subject từ name
+        message: formData.phone     // Thêm phone vào message nếu có
+          ? `SĐT: ${formData.phone}\n\n${formData.message}`
+          : formData.message,
+      });
 
-    // Đánh dấu đã gửi thành công
-    setIsSubmitted(true);
-    setIsSubmitting(false);
-
-    // Reset form sau 3 giây
-    setTimeout(() => {
-      setIsSubmitted(false);
-      setFormData({ name: "", email: "", phone: "", message: "" });
-    }, 3000);
+      if (result.success) {
+        // Gửi thành công!
+        setIsSubmitted(true);
+        // Reset form sau 4 giây
+        setTimeout(() => {
+          setIsSubmitted(false);
+          setFormData({ name: "", email: "", phone: "", message: "" });
+        }, 4000);
+      }
+    } catch (error) {
+      // Gửi thất bại!
+      setErrorMessage("Có lỗi xảy ra, vui lòng thử lại!");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -170,6 +187,13 @@ export default function ContactPage() {
                       className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none"
                     />
                   </div>
+
+                  {/* Thông báo lỗi nếu gửi thất bại */}
+                  {errorMessage && (
+                    <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm">
+                      ⚠️ {errorMessage}
+                    </div>
+                  )}
 
                   {/* Button: Gửi */}
                   <Button

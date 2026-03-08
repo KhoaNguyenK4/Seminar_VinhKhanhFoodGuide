@@ -63,6 +63,7 @@ public class SecurityConfig {
                 .requestMatchers("/api/foods/**").permitAll()
                 .requestMatchers("/api/audio-guides/**").permitAll()
                 .requestMatchers("/api/qr-codes/**").permitAll()
+                .requestMatchers("/api/contact/**").permitAll() // Cho phép gửi form liên hệ không cần login
                 .anyRequest().authenticated()
             );
 
