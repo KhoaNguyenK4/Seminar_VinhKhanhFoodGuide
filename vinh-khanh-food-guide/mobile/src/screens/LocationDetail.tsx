@@ -5,7 +5,7 @@ import {
   Image,
   Pressable,
   StyleSheet,
-  ActivityIndicator,
+  ActivityIndicator
 } from "react-native";
 
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -13,6 +13,7 @@ import MapView, { Marker } from "react-native-maps";
 import { useState, useEffect } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { useAudioPlayer } from "expo-audio";
+import { useNavigation } from "@react-navigation/native";
 
 import { getFoods } from "../api/food";
 
@@ -20,6 +21,7 @@ const BASE_URL = "http://10.0.2.2:8080";
 
 export default function LocationDetail({ route }: any) {
 
+  const navigation:any = useNavigation();
   const { location } = route.params;
 
   const [foods, setFoods] = useState<any[]>([]);
@@ -78,9 +80,7 @@ export default function LocationDetail({ route }: any) {
 
       const audioUrl = `${BASE_URL}${audio.audioUrl}`;
 
-      player.replace({
-        uri: audioUrl,
-      });
+      player.replace({ uri: audioUrl });
 
       player.play();
 
@@ -116,9 +116,17 @@ export default function LocationDetail({ route }: any) {
 
   return (
 
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#F5F5F5" }}>
+    <SafeAreaView style={{ flex:1, backgroundColor:"#F5F5F5" }}>
 
       <ScrollView showsVerticalScrollIndicator={false}>
+
+        {/* BACK BUTTON */}
+        <Pressable
+          style={styles.backButton}
+          onPress={() => navigation.navigate("MainTabs")}
+        >
+          <Ionicons name="arrow-back" size={24} color="black"/>
+        </Pressable>
 
         {/* LOCATION NAME */}
         <Text style={styles.title}>
@@ -138,15 +146,15 @@ export default function LocationDetail({ route }: any) {
             initialRegion={{
               latitude: location.latitude,
               longitude: location.longitude,
-              latitudeDelta: 0.005,
-              longitudeDelta: 0.005,
+              latitudeDelta:0.005,
+              longitudeDelta:0.005
             }}
           >
 
             <Marker
               coordinate={{
                 latitude: location.latitude,
-                longitude: location.longitude,
+                longitude: location.longitude
               }}
               title={location.name}
               description={location.description}
@@ -163,22 +171,22 @@ export default function LocationDetail({ route }: any) {
 
         {loadingFoods ? (
 
-          <ActivityIndicator size="large" style={{ marginTop: 20 }} />
+          <ActivityIndicator size="large" style={{ marginTop:20 }}/>
 
         ) : (
 
-          foods.map((food:any) => {
+          foods.map((food:any)=>{
 
             const imageUrl = food.imageUrl
               ? `${BASE_URL}${food.imageUrl}`
-              : "https://via.placeholder.com/150";
+              : "https://via.placeholder.com/400";
 
-            return (
+            return(
 
               <View key={food.foodId} style={styles.foodCard}>
 
                 <Image
-                  source={{ uri: imageUrl }}
+                  source={{ uri:imageUrl }}
                   style={styles.foodImage}
                   resizeMode="cover"
                 />
@@ -193,13 +201,11 @@ export default function LocationDetail({ route }: any) {
                     {food.description}
                   </Text>
 
-            
-
                 </View>
 
               </View>
 
-            );
+            )
 
           })
 
@@ -215,7 +221,7 @@ export default function LocationDetail({ route }: any) {
 
           {audioLoading ? (
 
-            <ActivityIndicator color="white" />
+            <ActivityIndicator color="white"/>
 
           ) : (
 
@@ -239,6 +245,11 @@ export default function LocationDetail({ route }: any) {
 
 const styles = StyleSheet.create({
 
+  backButton:{
+    marginLeft:16,
+    marginTop:10
+  },
+
   title:{
     fontSize:22,
     fontWeight:"bold",
@@ -257,9 +268,7 @@ const styles = StyleSheet.create({
     overflow:"hidden"
   },
 
-  map:{
-    flex:1
-  },
+  map:{ flex:1 },
 
   sectionTitle:{
     marginLeft:16,
@@ -268,36 +277,33 @@ const styles = StyleSheet.create({
     fontWeight:"bold"
   },
 
- foodCard:{
-  backgroundColor:"white",
-  marginHorizontal:16,
-  marginTop:12,
-  borderRadius:16,
-  overflow:"hidden",
-  elevation:3
-},
+  foodCard:{
+    backgroundColor:"white",
+    marginHorizontal:16,
+    marginTop:12,
+    borderRadius:16,
+    overflow:"hidden",
+    elevation:3
+  },
 
   foodImage:{
-  width:"100%",
-  height:180
-},
+    width:"100%",
+    height:180
+  },
 
   foodInfo:{
-    flex:1,
-    padding:10
+    padding:12
   },
 
   foodName:{
     fontWeight:"bold",
-    fontSize:15
+    fontSize:16
   },
 
   foodDesc:{
-    marginTop:4,
+    marginTop:6,
     color:"#666"
   },
-
-  
 
   audioButton:{
     margin:16,
@@ -308,4 +314,3 @@ const styles = StyleSheet.create({
   }
 
 });
-
