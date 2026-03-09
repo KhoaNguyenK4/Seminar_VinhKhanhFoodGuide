@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 // @RestController = Controller trả về JSON
@@ -44,5 +45,11 @@ public class ContactController {
                 "message", "Có lỗi xảy ra: " + e.getMessage()
             ));
         }
+    }
+
+    // GET /api/contact - Lấy tất cả tin nhắn (dành cho Admin)
+    @GetMapping
+    public ResponseEntity<List<Contact>> getAllContacts() {
+        return ResponseEntity.ok(contactService.getAllContacts());
     }
 }

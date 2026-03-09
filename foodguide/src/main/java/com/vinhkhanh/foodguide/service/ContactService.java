@@ -6,6 +6,8 @@ import com.vinhkhanh.foodguide.repository.ContactRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class ContactService {
 
@@ -24,5 +26,10 @@ public class ContactService {
 
         // Lưu vào DB và trả về object đã lưu
         return contactRepository.save(contact);
+    }
+
+    // Lấy tất cả tin nhắn - dành cho Admin
+    public List<Contact> getAllContacts() {
+        return contactRepository.findAll();
     }
 }

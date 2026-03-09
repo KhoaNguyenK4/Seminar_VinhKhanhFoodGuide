@@ -15,7 +15,8 @@ import {
   Users, 
   LayoutDashboard,
   Home,
-  Settings
+  Settings,
+  Mail
 } from 'lucide-react';
 
 export default function AdminDashboard() {
@@ -59,6 +60,14 @@ export default function AdminDashboard() {
       icon: QrCode,
       href: '/admin/qr-codes',
       color: 'from-purple-500 to-pink-500',
+      count: null,
+    },
+    {
+      title: 'Tin nhắn liên hệ',
+      description: 'Xem các tin nhắn từ khách hàng gửi về',
+      icon: Mail,
+      href: '/admin/contacts',
+      color: 'from-green-500 to-teal-500',
       count: null,
     },
   ];

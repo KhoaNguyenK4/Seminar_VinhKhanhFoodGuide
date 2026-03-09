@@ -33,7 +33,18 @@ export default function LoginPage() {
     const success = await login(username, password);
     
     if (success) {
-      navigate('/admin');
+      // Phân luồng theo role: Admin → /admin, Guest/User → /
+      const savedUser = localStorage.getItem('user');
+      if (savedUser) {
+        const userData = JSON.parse(savedUser);
+        if (userData.role === 'ADMIN' || userData.role === 'ROLE_ADMIN') {
+          navigate('/admin');
+        } else {
+          navigate('/'); // Guest → về trang chủ
+        }
+      } else {
+        navigate('/');
+      }
     } else {
       setError('Tên đăng nhập hoặc mật khẩu không đúng');
     }
@@ -140,11 +151,35 @@ export default function LoginPage() {
         </Card>
 
         {/* Demo Account Info */}
-        <div className="mt-6 p-4 bg-orange-50 rounded-lg border border-orange-100">
-          <p className="text-sm text-gray-600 text-center">
-            <span className="font-semibold">Tài khoản demo:</span><br />
-            Username: <code className="bg-white px-2 py-0.5 rounded">admin</code><br />
-            Password: <code className="bg-white px-2 py-0.5 rounded">123456</code>
+        <div className="mt-6 p-4 bg-orange-50 rounded-lg border border-orange-100 space-y-3">
+          <p className="text-sm font-semibold text-gray-700 text-center">Tài khoản có sẵn:</p>
+          
+          {/* Admin account */}
+          <div className="flex items-center justify-between bg-white rounded-lg px-3 py-2 text-sm">
+            <span className="inline-flex items-center gap-1 text-red-600 font-medium">
+              🔑 Admin
+            </span>
+            <span className="text-gray-500">
+              <code className="bg-gray-100 px-1 rounded">admin</code>
+              {" / "}
+              <code className="bg-gray-100 px-1 rounded">123456</code>
+            </span>
+          </div>
+
+          {/* Guest account */}
+          <div className="flex items-center justify-between bg-white rounded-lg px-3 py-2 text-sm">
+            <span className="inline-flex items-center gap-1 text-blue-600 font-medium">
+              👤 Guest
+            </span>
+            <span className="text-gray-500">
+              <code className="bg-gray-100 px-1 rounded">guest</code>
+              {" / "}
+              <code className="bg-gray-100 px-1 rounded">123456</code>
+            </span>
+          </div>
+
+          <p className="text-xs text-gray-400 text-center">
+            ⚠️ Admin có quyền truy cập trang quản trị
           </p>
         </div>
       </div>

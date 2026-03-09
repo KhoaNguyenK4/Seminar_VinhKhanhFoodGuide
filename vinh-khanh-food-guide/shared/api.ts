@@ -124,6 +124,11 @@ export const contactApi = {
       }
     );
   },
+
+  // Admin lấy tất cả tin nhắn
+  getAll: async () => {
+    return apiRequest<any[]>('/contact');
+  },
 };
 
 
