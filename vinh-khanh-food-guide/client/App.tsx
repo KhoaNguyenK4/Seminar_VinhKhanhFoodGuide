@@ -21,6 +21,7 @@ import LoginPage from "./pages/LoginPage";
 // Pages - Admin
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import AdminContacts from "./pages/admin/AdminContacts";
+import AdminQRCodes from "./pages/admin/AdminQRCodes";
 
 // Auth Provider & Protected Route
 import { AuthProvider } from "./contexts/AuthContext";
@@ -60,6 +61,14 @@ const App = () => (
               element={
                 <ProtectedRoute>
                   <AdminContacts />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/qr-codes"
+              element={
+                <ProtectedRoute>
+                  <AdminQRCodes />
                 </ProtectedRoute>
               }
             />
