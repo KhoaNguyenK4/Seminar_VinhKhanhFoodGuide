@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { View, Text, StyleSheet, Alert } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 
@@ -9,6 +9,14 @@ export default function QRScannerScreen({ navigation }: any) {
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
 
+  // 🔹 Xin quyền camera tự động khi mở màn hình
+  useEffect(() => {
+    if (!permission) return;
+    if (!permission.granted) {
+      requestPermission();
+    }
+  }, [permission]);
+
   const handleBarCodeScanned = async ({ data }: any) => {
 
     setScanned(true);
@@ -16,17 +24,14 @@ export default function QRScannerScreen({ navigation }: any) {
     try {
 
       const response = await fetch(`${BASE_URL}/api/qr-scan`, {
-
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
-
         body: JSON.stringify({
           qrValue: data,
           deviceInfo: "React Native App"
         })
-
       });
 
       const result = await response.json();
@@ -36,31 +41,26 @@ export default function QRScannerScreen({ navigation }: any) {
       });
 
     } catch (error) {
-
       Alert.alert("Error", "Cannot connect to server");
-
     }
 
   };
 
   if (!permission) {
-    return <Text>Loading...</Text>;
+    return <Text>Loading camera permission...</Text>;
   }
 
   if (!permission.granted) {
-
     return (
       <View style={styles.container}>
-        <Text onPress={requestPermission}>
-          Grant Camera Permission
+        <Text style={{fontSize:16}}>
+          Camera permission is required to scan QR code
         </Text>
       </View>
     );
-
   }
 
   return (
-
     <View style={styles.container}>
 
       <CameraView
@@ -78,7 +78,6 @@ export default function QRScannerScreen({ navigation }: any) {
       </View>
 
     </View>
-
   );
 
 }
@@ -86,7 +85,9 @@ export default function QRScannerScreen({ navigation }: any) {
 const styles = StyleSheet.create({
 
   container: {
-    flex: 1
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center"
   },
 
   overlay: {

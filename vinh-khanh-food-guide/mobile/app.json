@@ -45,8 +45,14 @@
       }
     },
     "plugins": [
-      "expo-audio",
-      "expo-barcode-scanner"
+    "expo-audio",
+    "expo-barcode-scanner",
+    [
+      "expo-camera",
+      {
+        "cameraPermission": "Ứng dụng cần quyền camera để quét mã QR"
+      }
     ]
+  ]
   }
 }
