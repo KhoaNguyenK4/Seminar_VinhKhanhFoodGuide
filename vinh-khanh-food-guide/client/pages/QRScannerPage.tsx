@@ -8,6 +8,7 @@ import { QRScanner } from "@/components/QRScanner";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import { motion } from "framer-motion";
 
 export default function QRScannerPage() {
   const navigate = useNavigate();
@@ -16,7 +17,13 @@ export default function QRScannerPage() {
     <div className="min-h-screen bg-white flex flex-col">
       <Header />
       
-      <main className="flex-1 container mx-auto px-4 py-8">
+      <motion.main 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -20 }}
+        transition={{ duration: 0.3 }}
+        className="flex-1 container mx-auto px-4 py-8"
+      >
         <Button
           variant="ghost"
           onClick={() => navigate('/')}
@@ -29,7 +36,7 @@ export default function QRScannerPage() {
         <div className="max-w-2xl mx-auto">
           <QRScanner />
         </div>
-      </main>
+      </motion.main>
 
       <Footer />
     </div>

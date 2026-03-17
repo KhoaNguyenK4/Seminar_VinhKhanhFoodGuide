@@ -11,6 +11,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ArrowLeft, MapPin, DollarSign, Headphones } from 'lucide-react';
 import { locationApi } from '@shared/api';
 import { AudioPlayer } from '@/components/AudioPlayer';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Skeleton } from '@/components/ui/skeleton';
+import { LocationMap } from '@/components/LocationMap';
 
 export const LocationDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -30,10 +33,43 @@ export const LocationDetail = () => {
   if (isLoading) {
     return (
       <div className="min-h-screen bg-white">
-        <div className="container mx-auto p-6">
-          <div className="text-center py-20">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mb-4"></div>
-            <div className="text-gray-600">Đang tải thông tin địa điểm...</div>
+        <div className="container mx-auto p-6 space-y-6">
+          <Skeleton className="h-10 w-24" /> {/* Back button skeleton */}
+          
+          <div className="space-y-6">
+            {/* Header Skeleton */}
+            <Card className="overflow-hidden">
+              <Skeleton className="h-[400px] w-full" />
+              <CardHeader>
+                <Skeleton className="h-8 w-1/3 mb-2" />
+                <Skeleton className="h-4 w-2/3" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-4 w-32" />
+              </CardContent>
+            </Card>
+
+            {/* Content Skeleton */}
+            <div className="grid gap-6 md:grid-cols-2">
+              <Card>
+                <CardHeader>
+                  <Skeleton className="h-6 w-24" />
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Skeleton className="h-20 w-full" />
+                  <Skeleton className="h-20 w-full" />
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader>
+                  <Skeleton className="h-6 w-32" />
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Skeleton className="h-12 w-full" />
+                  <Skeleton className="h-12 w-full" />
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </div>
       </div>
@@ -58,24 +94,56 @@ export const LocationDetail = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <motion.div 
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="min-h-screen bg-white"
+    >
       <div className="container mx-auto p-6 space-y-6">
-        <Button variant="ghost" onClick={() => navigate('/')}>
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Quay lại
-        </Button>
+        <motion.div whileHover={{ x: -4 }} className="inline-block">
+          <Button variant="ghost" onClick={() => navigate('/')}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Quay lại
+          </Button>
+        </motion.div>
 
+        <motion.div
+           initial="hidden"
+           animate="show"
+           variants={{
+             show: {
+               transition: { staggerChildren: 0.15 }
+             }
+           }}
+           className="space-y-6"
+        >
+        
         {/* Location Header */}
+        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }}>
         <Card>
-          {locationDetail.imageUrl && (
-            <div className="aspect-video w-full overflow-hidden bg-gray-200">
-              <img
-                src={locationDetail.imageUrl}
-                alt={locationDetail.name}
-                className="h-full w-full object-cover"
-              />
-            </div>
-          )}
+          {(() => {
+            const API_BASE_URL = 'http://localhost:8088';
+            const resolveImageUrl = (imageUrl?: string) => {
+              if (!imageUrl) return null;
+              const filename = imageUrl.split('/').pop();
+              return filename ? `${API_BASE_URL}/uploads/images/${filename}` : null;
+            };
+            const imgSrc = resolveImageUrl(locationDetail.imageUrl) || "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=600&fit=crop";
+            return (
+              <div className="relative aspect-video w-full overflow-hidden bg-gray-200">
+                <img
+                  src={imgSrc}
+                  alt={locationDetail.name}
+                  className="h-full w-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1200&h=600&fit=crop";
+                  }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+              </div>
+            );
+          })()}
         <CardHeader>
           <CardTitle className="text-2xl">{locationDetail.name}</CardTitle>
           <CardDescription>{locationDetail.description}</CardDescription>
@@ -91,9 +159,22 @@ export const LocationDetail = () => {
           </div>
         </CardContent>
       </Card>
+      </motion.div>
+
+      {/* Location Map */}
+      <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }}>
+        <LocationMap
+          locations={[locationDetail]}
+          center={[locationDetail.latitude, locationDetail.longitude]}
+          zoom={17}
+          height="320px"
+          title={`Vị trí: ${locationDetail.name}`}
+        />
+      </motion.div>
 
       {/* Foods */}
       {locationDetail.foods && locationDetail.foods.length > 0 && (
+        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }}>
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -104,23 +185,29 @@ export const LocationDetail = () => {
           <CardContent>
             <div className="grid gap-4 md:grid-cols-2">
               {locationDetail.foods.map((food) => (
-                <div key={food.foodId} className="border rounded-lg p-4">
+                <motion.div 
+                  whileHover={{ scale: 1.03, y: -4 }}
+                  key={food.foodId} 
+                  className="border rounded-lg p-4 bg-white hover:shadow-md hover:border-orange-200 transition-all cursor-pointer"
+                >
                   <div className="font-semibold">{food.name}</div>
                   <div className="text-sm text-muted-foreground mt-1">
                     {food.description}
                   </div>
-                  <div className="text-lg font-bold text-primary mt-2">
+                  <div className="text-lg font-bold text-orange-600 mt-2">
                     {food.price.toLocaleString('vi-VN')} ₫
                   </div>
-                </div>
+                </motion.div>
               ))}
             </div>
           </CardContent>
         </Card>
+        </motion.div>
       )}
 
       {/* Audio Guides */}
       {locationDetail.audioGuides && locationDetail.audioGuides.length > 0 && (
+        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }}>
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -139,18 +226,22 @@ export const LocationDetail = () => {
             </div>
           </CardContent>
         </Card>
+        </motion.div>
       )}
 
       {/* QR Code Info */}
       {locationDetail.qrCode && (
+        <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0 } }}>
         <Card>
           <CardHeader>
             <CardTitle>QR Code</CardTitle>
             <CardDescription>Mã QR Code: {locationDetail.qrCode.qrValue}</CardDescription>
           </CardHeader>
         </Card>
+        </motion.div>
       )}
+      </motion.div>
       </div>
-    </div>
+    </motion.div>
   );
 };

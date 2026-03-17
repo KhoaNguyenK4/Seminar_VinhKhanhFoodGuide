@@ -10,10 +10,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { QrCode, Scan } from 'lucide-react';
 import { useLocationController } from '@/controllers/useLocationController';
 import { LocationCard } from './LocationCard';
+import { useNavigate } from 'react-router-dom';
 
 export const QRScanner = () => {
   const [qrValue, setQrValue] = useState('');
   const { scanQRCode, locationDetail, isScanning } = useLocationController();
+  const navigate = useNavigate();
 
   const handleScan = () => {
     if (!qrValue.trim()) return;
@@ -60,7 +62,10 @@ export const QRScanner = () => {
       {locationDetail && (
         <div className="mt-4">
           <h3 className="text-lg font-semibold mb-4">Kết quả quét QR:</h3>
-          <LocationCard location={locationDetail} />
+          <LocationCard 
+            location={locationDetail} 
+            onViewDetails={(id) => navigate(`/location/${id}`)}
+          />
         </div>
       )}
     </div>

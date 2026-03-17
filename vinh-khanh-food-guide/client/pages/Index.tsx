@@ -3,14 +3,31 @@ import { useNavigate } from "react-router-dom";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { LocationCard } from "@/components/LocationCard";
+import { LocationMap } from "@/components/LocationMap";
 import { useLocationController } from "@/controllers/useLocationController";
-import { Search, MapPin, Users, Award, QrCode } from "lucide-react";
+import { Search, MapPin, Users, Award, QrCode, ArrowUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { motion, AnimatePresence } from "framer-motion";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useEffect } from "react";
 
 export default function Index() {
   const navigate = useNavigate();
   const { locations, isLoading, locationsError } = useLocationController();
   const [searchInput, setSearchInput] = useState("");
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 400);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   // Handle search input change
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -36,7 +53,12 @@ export default function Index() {
         <div className="absolute inset-0 bg-gradient-to-br from-orange-50 via-white to-red-50" />
         
         <div className="container mx-auto px-4 relative z-10">
-          <div className="text-center mb-12">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-12"
+          >
             <div className="inline-block mb-4">
               <span className="text-4xl md:text-5xl">🍜</span>
             </div>
@@ -64,11 +86,19 @@ export default function Index() {
                 Tìm
               </button>
             </div>
-          </div>
+          </motion.div>
 
           {/* Stats */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
-            <div className="bg-white rounded-xl p-6 border border-orange-100 shadow-sm hover:shadow-md transition">
+          <motion.div 
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12"
+          >
+            <motion.div 
+              whileHover={{ y: -8, scale: 1.02 }}
+              className="bg-white rounded-xl p-6 border border-orange-100 shadow-sm hover:shadow-md transition"
+            >
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-gray-600 text-sm">Địa Điểm</p>
@@ -78,9 +108,12 @@ export default function Index() {
                   🏪
                 </div>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="bg-white rounded-xl p-6 border border-orange-100 shadow-sm hover:shadow-md transition">
+            <motion.div 
+              whileHover={{ y: -8, scale: 1.02 }}
+              className="bg-white rounded-xl p-6 border border-orange-100 shadow-sm hover:shadow-md transition"
+            >
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-gray-600 text-sm">Khách Hàng Hài Lòng</p>
@@ -90,9 +123,12 @@ export default function Index() {
                   <Users className="w-6 h-6" />
                 </div>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="bg-white rounded-xl p-6 border border-orange-100 shadow-sm hover:shadow-md transition">
+            <motion.div 
+              whileHover={{ y: -8, scale: 1.02 }}
+              className="bg-white rounded-xl p-6 border border-orange-100 shadow-sm hover:shadow-md transition"
+            >
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-gray-600 text-sm">Xếp Hạng</p>
@@ -102,21 +138,23 @@ export default function Index() {
                   <Award className="w-6 h-6" />
                 </div>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
       {/* QR Scanner Button */}
       <section className="py-4">
         <div className="container mx-auto px-4">
-          <Button
-            onClick={() => navigate('/qr-scanner')}
-            className="w-full md:w-auto bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600"
-          >
-            <QrCode className="h-4 w-4 mr-2" />
-            Quét QR Code
-          </Button>
+          <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+            <Button
+              onClick={() => navigate('/qr-scanner')}
+              className="w-full md:w-auto bg-gradient-to-r from-red-500 to-orange-500 hover:from-red-600 hover:to-orange-600 shadow-md block"
+            >
+              <QrCode className="h-4 w-4 inline-block mr-2" />
+              Quét QR Code
+            </Button>
+          </motion.div>
         </div>
       </section>
 
@@ -138,11 +176,23 @@ export default function Index() {
             )}
           </div>
 
-          {/* Loading State */}
+          {/* Loading State - Skeleton Grid */}
           {isLoading && (
-            <div className="text-center py-12">
-              <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-orange-500 mb-4"></div>
-              <p className="text-gray-600">Đang tải địa điểm...</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div key={i} className="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-sm">
+                  <Skeleton className="h-48 w-full" />
+                  <div className="p-5 space-y-3">
+                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-full opacity-50" />
+                    <div className="flex justify-between items-center pt-2">
+                      <Skeleton className="h-4 w-24" />
+                      <Skeleton className="h-8 w-20 rounded-lg" />
+                    </div>
+                  </div>
+                </div>
+              ))}
             </div>
           )}
 
@@ -155,17 +205,47 @@ export default function Index() {
             </div>
           )}
 
+          {/* Interactive Map */}
+          {!isLoading && !locationsError && filteredLocations.length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2, duration: 0.5 }}
+              className="mb-10"
+            >
+              <LocationMap locations={filteredLocations} />
+            </motion.div>
+          )}
+
           {/* Locations Grid */}
           {!isLoading && !locationsError && filteredLocations.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredLocations.map((location) => (
-                <LocationCard
-                  key={location.locationId}
-                  location={location}
-                  onViewDetails={(id) => navigate(`/location/${id}`)}
-                />
-              ))}
-            </div>
+            <motion.div 
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              initial="hidden"
+              animate="show"
+              variants={{
+                show: {
+                  transition: { staggerChildren: 0.1 }
+                }
+              }}
+            >
+              <AnimatePresence>
+                {filteredLocations.map((location) => (
+                  <motion.div
+                    key={location.locationId}
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    transition={{ type: "spring", stiffness: 300, damping: 24 }}
+                  >
+                    <LocationCard
+                      location={location}
+                      onViewDetails={(id) => navigate(`/location/${id}`)}
+                    />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
           )}
 
           {/* Empty State */}
@@ -194,17 +274,42 @@ export default function Index() {
             và tận hưởng những ưu đãi độc quyền
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button className="px-8 py-3 bg-white text-orange-600 rounded-lg font-semibold hover:shadow-lg transition">
+            <motion.button 
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="px-8 py-3 bg-white text-orange-600 rounded-lg font-semibold hover:shadow-lg transition"
+            >
               Tải iOS
-            </button>
-            <button className="px-8 py-3 bg-white/20 text-white border-2 border-white rounded-lg font-semibold hover:bg-white/30 transition">
+            </motion.button>
+            <motion.button 
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="px-8 py-3 bg-white/20 text-white border-2 border-white rounded-lg font-semibold hover:bg-white/30 transition"
+            >
               Tải Android
-            </button>
+            </motion.button>
           </div>
         </div>
       </section>
 
       <Footer />
+
+      {/* Back to Top Button */}
+      <AnimatePresence>
+        {showScrollTop && (
+          <motion.button
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.5 }}
+            onClick={scrollToTop}
+            className="fixed bottom-8 right-8 z-50 w-12 h-12 bg-orange-600 text-white rounded-full shadow-lg flex items-center justify-center hover:bg-orange-700 transition-colors"
+            whileHover={{ y: -4 }}
+            whileTap={{ scale: 0.9 }}
+          >
+            <ArrowUp className="w-6 h-6" />
+          </motion.button>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
