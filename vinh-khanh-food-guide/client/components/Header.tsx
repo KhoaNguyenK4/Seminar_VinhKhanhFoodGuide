@@ -1,5 +1,5 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import { ChefHat, QrCode, Settings, LogIn, LogOut, User } from "lucide-react";
+import { ChefHat, QrCode, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { useLanguage } from "@/context/LanguageContext";
@@ -94,19 +94,7 @@ export const Header = () => {
               </Button>
             </motion.div>
 
-            {/* Admin Dashboard Button (Only visible if logged in) */}
-            {isLoggedIn && (
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                <Button
-                  variant="outline"
-                  onClick={() => navigate('/admin')}
-                  className="hidden sm:flex border-red-200 text-red-600 hover:bg-red-50 transition-colors"
-                >
-                  <User className="h-4 w-4 mr-2" />
-                  Trang Quản Trị
-                </Button>
-              </motion.div>
-            )}
+
 
             {/* QR button (mobile) */}
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
