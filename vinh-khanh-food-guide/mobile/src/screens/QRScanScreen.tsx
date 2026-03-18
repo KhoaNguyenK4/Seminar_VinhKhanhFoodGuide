@@ -1,15 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { View, Text, StyleSheet, Alert } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
+import { useLanguage } from "../i18n/LanguageContext";
 
 const BASE_URL = "http://10.0.2.2:8080";
 
 export default function QRScannerScreen({ navigation }: any) {
 
+  const { lang } = useLanguage();
+
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
 
-  // 🔹 Xin quyền camera tự động khi mở màn hình
   useEffect(() => {
     if (!permission) return;
     if (!permission.granted) {
@@ -30,6 +32,7 @@ export default function QRScannerScreen({ navigation }: any) {
         },
         body: JSON.stringify({
           qrValue: data,
+          lang: lang, // ✅ gửi ngôn ngữ
           deviceInfo: "React Native App"
         })
       });
@@ -42,6 +45,7 @@ export default function QRScannerScreen({ navigation }: any) {
 
     } catch (error) {
       Alert.alert("Error", "Cannot connect to server");
+      setScanned(false); // cho scan lại nếu lỗi
     }
 
   };
@@ -53,7 +57,7 @@ export default function QRScannerScreen({ navigation }: any) {
   if (!permission.granted) {
     return (
       <View style={styles.container}>
-        <Text style={{fontSize:16}}>
+        <Text style={{ fontSize: 16 }}>
           Camera permission is required to scan QR code
         </Text>
       </View>

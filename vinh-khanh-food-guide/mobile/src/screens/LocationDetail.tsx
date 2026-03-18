@@ -15,14 +15,17 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAudioPlayer } from "expo-audio";
 import { useNavigation } from "@react-navigation/native";
 
+import { useLanguage } from "../i18n/LanguageContext";
 import { getFoods } from "../api/food";
 
 const BASE_URL = "http://10.0.2.2:8080";
 
 export default function LocationDetail({ route }: any) {
 
-  const navigation:any = useNavigation();
+  const navigation: any = useNavigation();
   const { location } = route.params;
+
+  const { lang } = useLanguage();
 
   const [foods, setFoods] = useState<any[]>([]);
   const [loadingFoods, setLoadingFoods] = useState(true);
@@ -34,7 +37,7 @@ export default function LocationDetail({ route }: any) {
 
   useEffect(() => {
     fetchFoods();
-  }, []);
+  }, [lang]); // ✅ reload khi đổi ngôn ngữ
 
   const fetchFoods = async () => {
 
@@ -42,10 +45,10 @@ export default function LocationDetail({ route }: any) {
 
       setLoadingFoods(true);
 
-      const data = await getFoods("vi");
+      const data = await getFoods(lang); // ✅ dùng lang
 
       const filteredFoods = data.filter(
-        (food:any) => food.locationId === location.locationId
+        (food: any) => food.locationId === location.locationId
       );
 
       setFoods(filteredFoods);
@@ -69,19 +72,20 @@ export default function LocationDetail({ route }: any) {
       setAudioLoading(true);
 
       const response = await fetch(
-        `${BASE_URL}/api/audio-guides/location/${location.locationId}`
+        `${BASE_URL}/api/audio-guides/location/${location.locationId}?lang=${lang}`
       );
 
       const data = await response.json();
 
       if (!data || data.length === 0) return;
 
-      const audio = data[0];
+      const audio = data.find((item: any) => item.language === lang);
+
+      if (!audio) return;
 
       const audioUrl = `${BASE_URL}${audio.audioUrl}`;
 
       player.replace({ uri: audioUrl });
-
       player.play();
 
       setIsPlaying(true);
@@ -101,22 +105,18 @@ export default function LocationDetail({ route }: any) {
   const toggleAudio = () => {
 
     if (player.playing) {
-
       player.pause();
       setIsPlaying(false);
-
     } else {
-
       player.play();
       setIsPlaying(true);
-
     }
 
   };
 
   return (
 
-    <SafeAreaView style={{ flex:1, backgroundColor:"#F5F5F5" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#F5F5F5" }}>
 
       <ScrollView showsVerticalScrollIndicator={false}>
 
@@ -125,7 +125,7 @@ export default function LocationDetail({ route }: any) {
           style={styles.backButton}
           onPress={() => navigation.navigate("MainTabs")}
         >
-          <Ionicons name="arrow-back" size={24} color="black"/>
+          <Ionicons name="arrow-back" size={24} color="black" />
         </Pressable>
 
         {/* LOCATION NAME */}
@@ -146,8 +146,8 @@ export default function LocationDetail({ route }: any) {
             initialRegion={{
               latitude: location.latitude,
               longitude: location.longitude,
-              latitudeDelta:0.005,
-              longitudeDelta:0.005
+              latitudeDelta: 0.005,
+              longitudeDelta: 0.005
             }}
           >
 
@@ -171,22 +171,22 @@ export default function LocationDetail({ route }: any) {
 
         {loadingFoods ? (
 
-          <ActivityIndicator size="large" style={{ marginTop:20 }}/>
+          <ActivityIndicator size="large" style={{ marginTop: 20 }} />
 
         ) : (
 
-          foods.map((food:any)=>{
+          foods.map((food: any) => {
 
             const imageUrl = food.imageUrl
               ? `${BASE_URL}${food.imageUrl}`
               : "https://via.placeholder.com/400";
 
-            return(
+            return (
 
               <View key={food.foodId} style={styles.foodCard}>
 
                 <Image
-                  source={{ uri:imageUrl }}
+                  source={{ uri: imageUrl }}
                   style={styles.foodImage}
                   resizeMode="cover"
                 />
@@ -221,7 +221,7 @@ export default function LocationDetail({ route }: any) {
 
           {audioLoading ? (
 
-            <ActivityIndicator color="white"/>
+            <ActivityIndicator color="white" />
 
           ) : (
 
@@ -245,72 +245,72 @@ export default function LocationDetail({ route }: any) {
 
 const styles = StyleSheet.create({
 
-  backButton:{
-    marginLeft:16,
-    marginTop:10
+  backButton: {
+    marginLeft: 16,
+    marginTop: 10
   },
 
-  title:{
-    fontSize:22,
-    fontWeight:"bold",
-    margin:16
+  title: {
+    fontSize: 22,
+    fontWeight: "bold",
+    margin: 16
   },
 
-  description:{
-    marginHorizontal:16,
-    color:"#555"
+  description: {
+    marginHorizontal: 16,
+    color: "#555"
   },
 
-  mapContainer:{
-    height:250,
-    margin:16,
-    borderRadius:16,
-    overflow:"hidden"
+  mapContainer: {
+    height: 250,
+    margin: 16,
+    borderRadius: 16,
+    overflow: "hidden"
   },
 
-  map:{ flex:1 },
+  map: { flex: 1 },
 
-  sectionTitle:{
-    marginLeft:16,
-    marginTop:10,
-    fontSize:18,
-    fontWeight:"bold"
+  sectionTitle: {
+    marginLeft: 16,
+    marginTop: 10,
+    fontSize: 18,
+    fontWeight: "bold"
   },
 
-  foodCard:{
-    backgroundColor:"white",
-    marginHorizontal:16,
-    marginTop:12,
-    borderRadius:16,
-    overflow:"hidden",
-    elevation:3
+  foodCard: {
+    backgroundColor: "white",
+    marginHorizontal: 16,
+    marginTop: 12,
+    borderRadius: 16,
+    overflow: "hidden",
+    elevation: 3
   },
 
-  foodImage:{
-    width:"100%",
-    height:180
+  foodImage: {
+    width: "100%",
+    height: 180
   },
 
-  foodInfo:{
-    padding:12
+  foodInfo: {
+    padding: 12
   },
 
-  foodName:{
-    fontWeight:"bold",
-    fontSize:16
+  foodName: {
+    fontWeight: "bold",
+    fontSize: 16
   },
 
-  foodDesc:{
-    marginTop:6,
-    color:"#666"
+  foodDesc: {
+    marginTop: 6,
+    color: "#666"
   },
 
-  audioButton:{
-    margin:16,
-    backgroundColor:"#FF3B30",
-    paddingVertical:12,
-    borderRadius:12,
-    alignItems:"center"
+  audioButton: {
+    margin: 16,
+    backgroundColor: "#FF3B30",
+    paddingVertical: 12,
+    borderRadius: 12,
+    alignItems: "center"
   }
 
 });
