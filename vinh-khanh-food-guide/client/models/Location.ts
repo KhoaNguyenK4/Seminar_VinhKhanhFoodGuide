@@ -2,4 +2,8 @@
  * Web Location Model - Re-export from shared
  */
 
-export * from '@shared/models/Location';
+export interface Location {
+  locationId: number;
+  name: string;
+  code?: string;
+}
