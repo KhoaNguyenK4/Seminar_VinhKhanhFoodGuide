@@ -1,4 +1,5 @@
 import { Heart, MapPin, Phone, Mail } from "lucide-react";
+import { Link } from "react-router-dom";
 
 export const Footer = () => {
   return (
@@ -13,13 +14,13 @@ export const Footer = () => {
           </div>
 
           {/* Quick Links */}
-          <div>
+           <div>
             <h4 className="font-semibold mb-4">Liên Kết Nhanh</h4>
             <ul className="space-y-2 text-sm text-gray-400">
-              <li><a href="#" className="hover:text-orange-500 transition">Khám Phá</a></li>
-              <li><a href="#" className="hover:text-orange-500 transition">Danh Mục</a></li>
-              <li><a href="#" className="hover:text-orange-500 transition">Về Chúng Tôi</a></li>
-              <li><a href="#" className="hover:text-orange-500 transition">Liên Hệ</a></li>
+              <li><Link to="/" className="hover:text-orange-500 transition">Khám Phá</Link></li>
+              <li><button onClick={() => window.scrollTo({ top: 800, behavior: 'smooth' })} className="hover:text-orange-500 transition">Danh Mục</button></li>
+              <li><Link to="/about" className="hover:text-orange-500 transition">Về Chúng Tôi</Link></li>
+              <li><Link to="/contact" className="hover:text-orange-600 transition">Liên Hệ</Link></li>
             </ul>
           </div>
 

@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Play, Pause, Volume2 } from 'lucide-react';
 import type { AudioGuide } from '@shared/models/AudioGuide';
 import { LANGUAGE_NAMES } from '@shared/models/AudioGuide';
+import { API_BASE_URL } from '@shared/api';
 
 interface AudioPlayerProps {
   audioGuide: AudioGuide;
@@ -16,6 +17,11 @@ interface AudioPlayerProps {
 
 export const AudioPlayer = ({ audioGuide, className }: AudioPlayerProps) => {
   const [isPlaying, setIsPlaying] = useState(false);
+  const baseUrl = API_BASE_URL.replace('/api', '');
+  const fullAudioUrl = audioGuide.audioUrl.startsWith('http') 
+    ? audioGuide.audioUrl 
+    : `${baseUrl}/${audioGuide.audioUrl.startsWith('/') ? audioGuide.audioUrl.substring(1) : audioGuide.audioUrl}`;
+
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -62,7 +68,7 @@ export const AudioPlayer = ({ audioGuide, className }: AudioPlayerProps) => {
 
   return (
     <div className={`space-y-2 ${className}`}>
-      <audio ref={audioRef} src={audioGuide.audioUrl} preload="metadata" />
+      <audio ref={audioRef} src={fullAudioUrl} preload="metadata" />
 
       <div className="flex items-center gap-2">
         <Button
