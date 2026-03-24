@@ -1,8 +1,19 @@
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { useLanguage } from "@/context/LanguageContext";
+import type { Language } from "@/context/LanguageContext";
 import { motion } from "framer-motion";
-import { Languages, Info, CheckCircle2 } from "lucide-react";
+import { Languages, CheckCircle2 } from "lucide-react";
+
+const LANGUAGES: { code: Language; flag: string; label: string; sublabel: string }[] = [
+  { code: 'vi', flag: '🇻🇳', label: 'Tiếng Việt',  sublabel: 'Vietnamese' },
+  { code: 'en', flag: '🇺🇸', label: 'English',      sublabel: 'Tiếng Anh' },
+  { code: 'ja', flag: '🇯🇵', label: '日本語',        sublabel: 'Tiếng Nhật' },
+  { code: 'ko', flag: '🇰🇷', label: '한국어',        sublabel: 'Tiếng Hàn' },
+  { code: 'fr', flag: '🇫🇷', label: 'Français',     sublabel: 'Tiếng Pháp' },
+  { code: 'zh', flag: '🇨🇳', label: '中文',          sublabel: 'Tiếng Trung' },
+  { code: 'th', flag: '🇹🇭', label: 'ภาษาไทย',      sublabel: 'Tiếng Thái' },
+];
 
 export default function Settings() {
   const { language, setLanguage, t } = useLanguage();
@@ -50,43 +61,26 @@ export default function Settings() {
             </div>
 
             <div className="p-4 space-y-3">
-              {/* Vietnamese Option */}
-              <button
-                onClick={() => setLanguage('vi')}
-                className={`w-full flex items-center justify-between p-4 rounded-xl border-2 transition-all duration-200 ${
-                  language === 'vi'
-                    ? 'border-orange-500 bg-orange-50'
-                    : 'border-gray-100 hover:border-orange-200 hover:bg-orange-50/50'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">🇻🇳</span>
-                  <div className="text-left">
-                    <div className="font-medium text-gray-900">Tiếng Việt</div>
-                    <div className="text-xs text-gray-400">Vietnamese</div>
+              {LANGUAGES.map((lang) => (
+                <button
+                  key={lang.code}
+                  onClick={() => setLanguage(lang.code)}
+                  className={`w-full flex items-center justify-between p-4 rounded-xl border-2 transition-all duration-200 ${
+                    language === lang.code
+                      ? 'border-orange-500 bg-orange-50'
+                      : 'border-gray-100 hover:border-orange-200 hover:bg-orange-50/50'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">{lang.flag}</span>
+                    <div className="text-left">
+                      <div className="font-medium text-gray-900">{lang.label}</div>
+                      <div className="text-xs text-gray-400">{lang.sublabel}</div>
+                    </div>
                   </div>
-                </div>
-                {language === 'vi' && <CheckCircle2 className="w-5 h-5 text-orange-500" />}
-              </button>
-
-              {/* English Option */}
-              <button
-                onClick={() => setLanguage('en')}
-                className={`w-full flex items-center justify-between p-4 rounded-xl border-2 transition-all duration-200 ${
-                  language === 'en'
-                    ? 'border-orange-500 bg-orange-50'
-                    : 'border-gray-100 hover:border-orange-200 hover:bg-orange-50/50'
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">🇺🇸</span>
-                  <div className="text-left">
-                    <div className="font-medium text-gray-900">English</div>
-                    <div className="text-xs text-gray-400">Tiếng Anh</div>
-                  </div>
-                </div>
-                {language === 'en' && <CheckCircle2 className="w-5 h-5 text-orange-500" />}
-              </button>
+                  {language === lang.code && <CheckCircle2 className="w-5 h-5 text-orange-500" />}
+                </button>
+              ))}
             </div>
           </motion.div>
 
