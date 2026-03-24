@@ -8,9 +8,10 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, MapPin, DollarSign, Headphones } from 'lucide-react';
+import { ArrowLeft, MapPin, DollarSign, Headphones, Volume2, Square } from 'lucide-react';
 import { locationApi } from '@shared/api';
 import { AudioPlayer } from '@/components/AudioPlayer';
+import { useLanguage } from '@/context/LanguageContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LocationMap } from '@/components/LocationMap';
@@ -18,17 +19,55 @@ import { LocationMap } from '@/components/LocationMap';
 export const LocationDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { language } = useLanguage();
   const locationId = id ? parseInt(id, 10) : null;
+  const [isPlayingTTS, setIsPlayingTTS] = React.useState(false);
 
   const {
     data: locationDetail,
     isLoading,
     error,
   } = useQuery({
-    queryKey: ['location', locationId],
+    queryKey: ['location', locationId, language],
     queryFn: () => locationApi.getById(locationId!),
     enabled: locationId !== null,
   });
+
+  const speak = () => {
+    if (!locationDetail?.description) return;
+    
+    // Stop any ongoing speech
+    if (isPlayingTTS) {
+      window.speechSynthesis.cancel();
+      setIsPlayingTTS(false);
+      return;
+    }
+
+    window.speechSynthesis.cancel(); // Clear queue
+
+    const utterance = new SpeechSynthesisUtterance(locationDetail.description);
+    
+    // Voice map matching the mobile app
+    const voiceMap: Record<string, string> = {
+      vi: "vi-VN", en: "en-US", ja: "ja-JP", 
+      ko: "ko-KR", fr: "fr-FR", zh: "zh-CN", th: "th-TH",
+    };
+    
+    utterance.lang = voiceMap[language] || "vi-VN";
+    
+    utterance.onstart = () => setIsPlayingTTS(true);
+    utterance.onend = () => setIsPlayingTTS(false);
+    utterance.onerror = () => setIsPlayingTTS(false);
+
+    window.speechSynthesis.speak(utterance);
+  };
+  
+  // Cleanup speech when component unmounts
+  React.useEffect(() => {
+    return () => {
+      window.speechSynthesis.cancel();
+    };
+  }, []);
 
   if (isLoading) {
     return (
@@ -146,7 +185,18 @@ export const LocationDetail = () => {
           })()}
         <CardHeader>
           <CardTitle className="text-2xl">{locationDetail.name}</CardTitle>
-          <CardDescription>{locationDetail.description}</CardDescription>
+          <CardDescription className="flex items-start justify-between gap-4 mt-2 text-base text-gray-700">
+            <span>{locationDetail.description}</span>
+            <Button
+              variant={isPlayingTTS ? "destructive" : "default"}
+              size="icon"
+              onClick={speak}
+              className={`shrink-0 rounded-full transition-all ${!isPlayingTTS ? "bg-orange-500 hover:bg-orange-600 text-white shadow-md hover:shadow-lg hover:-translate-y-1" : "shadow-inner"}`}
+              title={isPlayingTTS ? "Dừng nghe" : "Nghe thuyết minh"}
+            >
+              {isPlayingTTS ? <Square className="h-5 w-5" fill="currentColor" /> : <Volume2 className="h-5 w-5" />}
+            </Button>
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="space-y-2">
